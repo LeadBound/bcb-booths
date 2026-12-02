@@ -17,8 +17,8 @@
 
   /* ---- language ---- */
   const DICT = {
-    he: { name: 'שם', company: 'חברה', phone: 'טלפון', email: 'אימייל', show: 'באיזו תערוכה?', size: 'גודל ביתן משוער', other: 'תערוכה אחרת', unknown: 'עוד לא יודעים', pick: 'בחירה' },
-    en: { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', show: 'Which show?', size: 'Approx. booth size', other: 'Another show', unknown: 'Not sure yet', pick: 'Select' },
+    he: { name: 'שם', company: 'חברה', phone: 'טלפון', email: 'אימייל', show: 'באיזו תערוכה?', size: 'גודל ביתן משוער', other: 'תערוכה אחרת', unknown: 'עוד לא יודעים', pick: 'בחירה', s20: 'עד 20 מ״ר', s50: '20-50 מ״ר', s100: '50-100 מ״ר', s100p: '100+ מ״ר' },
+    en: { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', show: 'Which show?', size: 'Approx. booth size', other: 'Another show', unknown: 'Not sure yet', pick: 'Select', s20: 'Up to 20 m²', s50: '20-50 m²', s100: '50-100 m²', s100p: '100+ m²' },
   };
   function getLang() {
     const q = new URLSearchParams(location.search).get('lang');
@@ -29,6 +29,7 @@
   function setLang(l) {
     document.documentElement.lang = l;
     document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+    if (S.title && S.title[l]) document.title = S.title[l];   // the tab title follows the language (2.12)
     document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = DICT[l][el.dataset.ph] || ''; });
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = DICT[l][el.dataset.t] || el.textContent; });
     document.querySelectorAll('.lang-toggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
@@ -67,7 +68,7 @@
       const v = n => (form.elements[n] && form.elements[n].value || '').trim();
       try {
         if (window.LBT) window.LBT.submit({ name: v('name'), company: v('company'), role: v('role'), show: optText(form.elements.show),
-          size: optText(form.elements.size), phone: v('phone'), email: v('email'), ui_lang: document.documentElement.lang });
+          size: (form.elements.size && form.elements.size.selectedIndex > 0 ? form.elements.size.value : ''),   /* the option value = the bilingual label the alert always had */ phone: v('phone'), email: v('email'), ui_lang: document.documentElement.lang });
       } catch (err) { /* tracking never blocks the thank-you */ }
       form.classList.add('sent');
       form.querySelector('.thanks')?.focus();
