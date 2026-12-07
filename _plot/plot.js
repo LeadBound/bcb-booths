@@ -81,21 +81,8 @@
     setShow(state.show === b.dataset.show ? null : b.dataset.show);
   });
 
-  /* ---- the form selects ---- */
-  const fShow = $('#f-show'), fSize = $('#f-size');
-  function fillSelects() {
-    const cur = fShow.value;
-    fShow.innerHTML = `<option value="">${t('בחירה', 'Select')}</option>` +
-      SHOW_ORDER.map(k => `<option value="${k}">${SHOWS[k].name} 2027</option>`).join('') +
-      `<option value="other">${t('תערוכה אחרת', 'Another show')}</option>`;
-    fShow.value = state.show || cur || '';
-    const cs = fSize.value;
-    fSize.innerHTML = `<option value="">${t('בחירה', 'Select')}</option>` +
-      [['s', 'עד 20 מ״ר', 'Up to 20 m²'], ['m', '20–50 מ״ר', '20–50 m²'], ['l', '50–100 מ״ר', '50–100 m²'], ['xl', '100+ מ״ר', '100+ m²'], ['u', 'עוד לא יודעים', 'Not sure yet']]
-        .map(o => `<option value="${o[0]}">${t(o[1], o[2])}</option>`).join('');
-    fSize.value = cs;
-  }
-  fShow.addEventListener('change', () => { if (fShow.value && fShow.value !== 'other') setShow(fShow.value, true); });
+  /* ---- the questionnaire (quiz.js, 7.12) is mounted further down; render() keeps it in step ---- */
+  let quiz = null;
 
   /* ---- everything that depends on show + language ---- */
   const dyn = k => document.querySelectorAll(`[data-dyn="${k}"]`);
@@ -138,7 +125,7 @@
     if (lead.id !== openId) buildOpen(lead);
     setText('op-client', lead.client);
     setText('op-where', where(lead));
-    fillSelects();
+    if (quiz) quiz.render();
   }
 
   function setShow(k, fromForm) {
@@ -149,7 +136,6 @@
     });
     flyHall.classList.toggle('hall--lit', true);
     chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.show === k)));
-    if (!fromForm) fShow.value = k || '';
     render();
   }
 
@@ -368,7 +354,7 @@
   ovThumbs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ovShow(+b.dataset.i); });
   ovCta.addEventListener('click', () => {
     const k = SHOWS[ovP.show] ? ovP.show : state.show;
-    closeBooth(() => { setShow(k); $('#offer').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+    closeBooth(() => { setShow(k); LBQuiz.go($('#lead')); });
   });
   addEventListener('keydown', e => {
     if (ov.hidden) return;
@@ -419,27 +405,25 @@
     window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   }));
 
-  /* ---- form: validates, reports the fields to n8n (../_plot/track.js, POST body only), shows the thank-you state ---- */
-  const optText = el => (el && el.selectedIndex > 0 ? el.options[el.selectedIndex].textContent : '');
-  const form = $('#lead');
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    form.querySelectorAll('.err').forEach(x => x.classList.remove('err'));
-    const bad = [...form.querySelectorAll('[required]')].filter(i => !i.value.trim());
-    if (bad.length) { bad.forEach(i => i.closest('label').classList.add('err')); bad[0].focus(); return; }
-    const email = form.email, phone = form.phone;
-    if (!email.value.trim() && !phone.value.trim()) { phone.closest('label').classList.add('err'); phone.focus(); return; }
-    if (email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { email.closest('label').classList.add('err'); email.focus(); return; }
-    state.company = form.company.value.trim();
-    const v = n => (form.elements[n] && form.elements[n].value || '').trim();
-    try {
-      if (window.LBT) window.LBT.submit({ name: v('name'), company: v('company'), role: v('role'), show: optText(fShow),
-        size: optText(fSize), phone: v('phone'), email: v('email'), ui_lang: document.documentElement.lang });
-    } catch (err) { /* tracking never blocks the thank-you */ }
-    if (fShow.value && fShow.value !== 'other' && fShow.value !== state.show) setShow(fShow.value, true); else render();
-    form.classList.add('sent');
-    form.querySelector('.thanks').focus();
+  /* ---- the questionnaire (quiz.js, 7.12): show → size → phone or email. Reports through ../_plot/track.js ---- */
+  quiz = LBQuiz.mount($('#lead'), {
+    lang: () => state.lang,
+    shows: () => SHOW_ORDER.map(k => ({ k, name: SHOWS[k].name })),
+    preShow: () => state.show,
+    onShow: k => { if (SHOWS[k] && k !== state.show) setShow(k, true); },
+    sizes: [   // the old form sent the visible label, so these do too (send: null)
+      { he: 'עד 20 מ״ר', en: 'Up to 20 m²', send: null }, { he: '20–50 מ״ר', en: '20–50 m²', send: null },
+      { he: '50–100 מ״ר', en: '50–100 m²', send: null }, { he: '100+ מ״ר', en: '100+ m²', send: null },
+      { he: 'עוד לא יודעים', en: 'Not sure yet', send: null },
+    ],
+    submitLabel: { he: 'שליחה למתן', en: 'Send to Matan' },
+    onSent: f => {
+      state.company = f.company;
+      try { if (window.LBT) window.LBT.submit(f); } catch (err) { /* tracking never blocks the thank-you */ }
+      render();
+    },
   });
+  document.querySelectorAll('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go($('#lead')); }));
 
   /* ---- the logo: full size at the top of the page, smaller once the page moves (same file, never cropped) ---- */
   const bar = $('.bar');

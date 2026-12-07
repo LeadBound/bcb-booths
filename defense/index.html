@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+Hebrew:wdth,wght@62.5..100,400..900&display=swap">
-<link rel="stylesheet" href="../_plot/scrollcraft.css?v=202612021533">
-<link rel="stylesheet" href="../_plot/plot.css?v=202612021533">
+<link rel="stylesheet" href="../_plot/scrollcraft.css?v=202612071556">
+<link rel="stylesheet" href="../_plot/plot.css?v=202612071556">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
       <button type="button" data-lang="he" aria-pressed="true">עב</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
-    <a class="cta-chip" href="#offer"><span data-dyn="cta">נדבר על הביתן שלכם</span></a>
+    <a class="cta-chip" href="#lead" data-quiz-go><span data-dyn="cta">נדבר על הביתן שלכם</span></a>
   </div>
 </header>
 
@@ -140,23 +140,7 @@
           </button>
         </div>
 
-        <form class="form" id="lead" novalidate>
-          <label><span class="he">שם</span><span class="en">Name</span>
-            <input name="name" required autocomplete="name"></label>
-          <label><span class="he">חברה</span><span class="en">Company</span>
-            <input name="company" required autocomplete="organization" id="f-company"></label>
-          <label><span class="he">תפקיד</span><span class="en">Role</span>
-            <input name="role" autocomplete="organization-title"></label>
-          <label><span class="he">באיזו תערוכה?</span><span class="en">Which show?</span>
-            <select name="show" id="f-show"></select></label>
-          <label><span class="he">גודל ביתן משוער</span><span class="en">Approx. booth size</span>
-            <select name="size" id="f-size"></select></label>
-          <label><span class="he">טלפון</span><span class="en">Phone</span>
-            <input name="phone" type="tel" autocomplete="tel" dir="ltr"></label>
-          <label class="span2"><span class="he">אימייל</span><span class="en">Email</span>
-            <input name="email" type="email" autocomplete="email" dir="ltr"></label>
-          <p class="form__note span2"><span class="he">טלפון או אימייל, אחד מהם מספיק.</span><span class="en">Phone or email, one is enough.</span></p>
-          <button class="send span2" type="submit"><span class="he">שליחה למתן</span><span class="en">Send to Matan</span></button>
+        <form class="form" id="lead" novalidate aria-label="שאלון">
           <div class="thanks span2" tabindex="-1">
             <p class="thanks__h"><span class="he">נשלח למתן.</span><span class="en">Sent to Matan.</span></p>
             <p><span class="he">הוא יחזור אליכם עם ביתנים שמתאימים לתערוכה שלכם.</span><span class="en">He will get back to you with booths that fit your show.</span></p>
@@ -196,11 +180,12 @@
   </div>
 </div>
 
-<script src="../_plot/track.js?v=202612021533"></script>
-<script src="../_plot/scrollcraft.js?v=202612021533"></script>
+<script src="../_plot/track.js?v=202612071556"></script>
+<script src="../_plot/scrollcraft.js?v=202612071556"></script>
 <script>window.__sc = ScrollCraft.mount(document.body);</script>
-<script src="data.js?v=202612021533"></script>
-<script src="../_plot/plot.js?v=202612021533"></script>
-<script src="../_plot/scroll-hint.js?v=202612021533"></script>
+<script src="data.js?v=202612071556"></script>
+<script src="../_plot/quiz.js?v=202612071556"></script>
+<script src="../_plot/plot.js?v=202612071556"></script>
+<script src="../_plot/scroll-hint.js?v=202612071556"></script>
 </body>
 </html>

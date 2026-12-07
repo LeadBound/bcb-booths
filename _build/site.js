@@ -282,16 +282,14 @@
 
   /* ---------------- offer: the show chooser ---------------- */
   const order = Object.entries(SHOWS).sort((a, b) => a[1].start.localeCompare(b[1].start));
-  const chipsEl = $('#chips'), line = $('#oLine'), sel = $('#showSel'), waBtn = $('#waBtn');
+  const chipsEl = $('#chips'), line = $('#oLine'), waBtn = $('#waBtn');
   let picked = new URLSearchParams(location.search).get('show');
   if (picked && !SHOWS[picked]) picked = null;
   order.forEach(([k, sh]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.k = k;
     b.setAttribute('role', 'radio'); b.textContent = sh.name; chipsEl.appendChild(b);
     b.addEventListener('click', () => pick(k));
-    const o = document.createElement('option'); o.value = k; o.textContent = sh.name + ' 2027'; sel.appendChild(o);
   });
-  const other = document.createElement('option'); other.value = 'other'; other.dataset.t = 'other'; other.textContent = 'תערוכה אחרת'; sel.appendChild(other);
   chipsEl.addEventListener('keydown', e => {
     const all = $$('.chip'), i = all.indexOf(document.activeElement); if (i < 0) return;
     const rtl = root.dir === 'rtl';
@@ -317,10 +315,9 @@
     const mk = sh.mark || sh.name.split(' ')[0].toUpperCase();
     oMark.textContent = mk;
     oMark.style.fontSize = mk.length > 7 ? `calc(${portrait ? 30 : 17}vw * ${(7 / mk.length).toFixed(3)})` : '';
-    sel.value = picked; waBtn.dataset.wa = sh.name + ' 2027';
+    waBtn.dataset.wa = sh.name + ' 2027';
   }
-  function pick(k) { picked = k; renderPick(); }
-  sel.addEventListener('change', () => { if (SHOWS[sel.value]) { picked = sel.value; renderPick(); } });
+  function pick(k) { picked = k; renderPick(); if (window.__bcbQuiz) window.__bcbQuiz.render(); }
   renderPick();
   document.addEventListener('bcb:lang', () => { renderPick(); const film = wall.querySelector('.film'); if (film) film.dataset.l = root.lang === 'en' ? 'The build you just scrolled, ICE 2025' : 'ההקמה שגללתם, ICE 2025'; });
 
@@ -355,8 +352,24 @@
     io.observe(plates);
   } else plates.classList.add('in');
 
-  /* ---------------- form ---------------- */
-  BCB.wireForm($('#leadForm'));
+  /* ---------------- the questionnaire (quiz.js, 7.12): show → size → phone or email ---------------- */
+  const quizForm = $('#leadForm');
+  const quiz = LBQuiz.mount(quizForm, {
+    lang: () => root.lang,
+    shows: () => order.map(([k, sh]) => ({ k, name: sh.name })),
+    preShow: () => picked,
+    onShow: k => { if (SHOWS[k]) { picked = k; renderPick(); } },
+    sizes: [   // the values the form alert always sent
+      { he: 'עד 20 מ״ר', en: 'Up to 20 m²', send: 'עד 20 מ״ר / up to 20 m²' },
+      { he: '20-50 מ״ר', en: '20-50 m²', send: '20-50 מ״ר / 20-50 m²' },
+      { he: '50-100 מ״ר', en: '50-100 m²', send: '50-100 מ״ר / 50-100 m²' },
+      { he: '100+ מ״ר', en: '100+ m²', send: '100+ מ״ר / 100+ m²' },
+    ],
+    submitLabel: { he: 'לדבר עם מתן', en: 'Talk to Matan' },
+    onSent: f => { try { if (window.LBT) window.LBT.submit(f); } catch (e) { /* tracking never blocks the thank-you */ } },
+  });
+  window.__bcbQuiz = quiz;
+  $$('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go(quizForm); }));
 
   /* ---------------- boot ---------------- */
   if (!RM && matchMedia('(pointer: fine)').matches) {

@@ -10,6 +10,7 @@
  * (active_s = seconds visible with real input in the last 60 s, scroll = deepest % reached).
  * Events: visit · engaged · scroll_30/50/90 · leave (tab hidden, only when something changed, at most every 30 s)
  * Actions (always sent, with or without a token): form_submit (+ the fields, in the POST body) · wa_click
+ * Questionnaire (quiz.js, token only, no time-zone gate): form_start · form_step {step, q, a} · contact_view
  * The page calls them: window.LBT.submit(fields) after its own validation, window.LBT.wa(extra) before opening WhatsApp.
  * Tracking never breaks the page: every send is a fire-and-forget beacon inside try/catch.
  */
@@ -36,6 +37,9 @@
   // actions (n8n drops the rest). n8n still classifies whatever arrives: the gate saves executions, it is not the
   // verdict. data-human-tz="off" turns it off (a campaign abroad); a comma list sets other zones.
   var ALWAYS = { form_submit: 1, wa_click: 1 };
+  // The questionnaire (quiz.js, 7.12): a scanner never taps an answer, so these skip the time-zone gate. They still need
+  // the personal link: half a questionnaire from someone we cannot name alerts nobody.
+  var QUIZ = { form_start: 1, form_step: 1, contact_view: 1 };
   var ZONES = H.getAttribute('data-human-tz') || 'Asia/Jerusalem,Asia/Tel_Aviv';
   var open = ZONES === 'off' || ZONES.split(',').indexOf(ctx.tz) >= 0;
   var held = [];
@@ -56,7 +60,7 @@
     var body = { event: name, t: token, page: PAGE, sid: sid, active_s: active, scroll: maxScroll, at: new Date().toISOString(), extra: x };
     if (!ENDPOINT) { console.info('[lp-track]', name, token || '(no token)'); return; }
     if (!token && !ALWAYS[name]) return;
-    if (!open && !ALWAYS[name]) { if (name !== 'leave') held.push(body); return; }
+    if (!open && !ALWAYS[name] && !QUIZ[name]) { if (name !== 'leave') held.push(body); return; }
     beacon(body);
   }
   function once(name, extra) {
@@ -118,5 +122,8 @@
   window.LBT = {
     submit: function (fields) { once('form_submit', clean(fields)); },
     wa: function (extra) { once('wa_click', clean(extra)); },
+    quizStart: function () { once('form_start'); },
+    quizStep: function (x) { post('form_step', clean(x)); },   // every answer, also a changed one
+    quizContact: function () { once('contact_view'); },
   };
 })();
