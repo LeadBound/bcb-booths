@@ -369,7 +369,7 @@
     onSent: f => { try { if (window.LBT) window.LBT.submit(f); } catch (e) { /* tracking never blocks the thank-you */ } },
   });
   window.__bcbQuiz = quiz;
-  $$('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go(quizForm); }));
+  $$('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go(quizForm, $('.form-sec'));   /* the section's start, so the headline is never cut */ }));
 
   /* ---------------- boot ---------------- */
   if (!RM && matchMedia('(pointer: fine)').matches) {

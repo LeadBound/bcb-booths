@@ -49,7 +49,7 @@ html[lang="he"] .en, html[lang="en"] .he { display: none !important; }
 .lang-toggle button:focus-visible { outline: 3px solid var(--ochre); outline-offset: -3px; }
 .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer; text-decoration: none; font: 600 16px/1 var(--f-text);
   padding: 15px 22px; border-radius: 2px; transition: transform .2s ease, background-color .2s ease; }
-.btn-bar { background: var(--ochre); color: var(--ink); padding: 12px 18px; font-size: 15px; }
+.btn-bar { background: var(--ochre); color: var(--ink); padding: 12px 18px; font-size: 15px; box-shadow: inset 0 0 0 2px var(--ink); }   /* the ink edge keeps it visible on the ochre form section */
 .btn-bar:hover { background: var(--paper); }
 
 .filmbar { position: fixed; z-index: 55; inset-inline: 0; bottom: var(--ribbon); padding: 34px var(--gut) 14px;
@@ -391,6 +391,9 @@ form.sent .thanks b { font: 700 48px/.9 var(--f-disp); font-stretch: 68%; }
 .rm .o-floor { --ft: var(--hz); }
 @media (max-width: 760px) { .rm .rm-build ol { grid-template-columns: 1fr; } }
 
+/* 7.12: the show is asked once, in the questionnaire (the floor chips asked it a second time). Picking it there still names the floor. */
+.o-pick { display: none; }
+
 /* ---------- the questionnaire (quiz.js, 7.12): one question per screen, answers are buttons ---------- */
 .lead-form.quiz { display: block; }
 .quiz .q-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; min-height: 22px; }
@@ -404,9 +407,9 @@ html[dir="ltr"] .quiz .q-bar i { transform-origin: left; }
 .quiz fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .quiz fieldset[hidden] { display: none; }
 .quiz .q-q { padding: 0; margin-bottom: 18px; font: 700 clamp(32px, 2.8vw, 46px)/1 var(--f-disp); font-stretch: 68%; }
-.quiz .q-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.quiz .q-opt { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 58px; padding: 14px 16px;
-  border: 2px solid var(--ink); font: 600 17px/1.2 var(--f-text); unicode-bidi: plaintext; transition: background .15s; }
+.quiz .q-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz .q-opt { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 46px; padding: 11px 16px;
+  border: 2px solid var(--ink); color: var(--ink); font-weight: 650; font-size: 16px; line-height: 1.15; unicode-bidi: plaintext; transition: background .15s; }
 .quiz .q-opt:hover { background: rgba(8,8,8,.1); }
 .quiz .q-opt[aria-pressed="true"] { background: var(--ink); color: var(--ochre); }
 .quiz .q-opt:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -420,8 +423,8 @@ html[dir="ltr"] .quiz .q-bar i { transform-origin: left; }
   42% { transform: translateX(-6px); } 56% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 .quiz.q-nudge { animation: qNudge .75s ease both; }
 @media (max-width: 760px) {
-  .quiz .q-opts { grid-template-columns: 1fr 1fr; }
-  .quiz .q-opt { font-size: 16px; padding: 12px; }
+  .quiz .q-opts { gap: 8px; }
+  .quiz .q-opt { font-size: 15px; padding: 10px 13px; min-height: 44px; }
   .quiz .q-fields { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {

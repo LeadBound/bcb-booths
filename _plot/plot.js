@@ -354,7 +354,7 @@
   ovThumbs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ovShow(+b.dataset.i); });
   ovCta.addEventListener('click', () => {
     const k = SHOWS[ovP.show] ? ovP.show : state.show;
-    closeBooth(() => { setShow(k); LBQuiz.go($('#lead')); });
+    closeBooth(() => { setShow(k); LBQuiz.go($('#lead'), $('#yours')); });
   });
   addEventListener('keydown', e => {
     if (ov.hidden) return;
@@ -412,8 +412,8 @@
     preShow: () => state.show,
     onShow: k => { if (SHOWS[k] && k !== state.show) setShow(k, true); },
     sizes: [   // the old form sent the visible label, so these do too (send: null)
-      { he: 'עד 20 מ״ר', en: 'Up to 20 m²', send: null }, { he: '20–50 מ״ר', en: '20–50 m²', send: null },
-      { he: '50–100 מ״ר', en: '50–100 m²', send: null }, { he: '100+ מ״ר', en: '100+ m²', send: null },
+      { he: 'עד 20 מ״ר', en: 'Up to 20 m²', send: null }, { he: '20-50 מ״ר', en: '20-50 m²', send: null },
+      { he: '50-100 מ״ר', en: '50-100 m²', send: null }, { he: '100+ מ״ר', en: '100+ m²', send: null },
       { he: 'עוד לא יודעים', en: 'Not sure yet', send: null },
     ],
     submitLabel: { he: 'שליחה למתן', en: 'Send to Matan' },
@@ -423,7 +423,7 @@
       render();
     },
   });
-  document.querySelectorAll('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go($('#lead')); }));
+  document.querySelectorAll('[data-quiz-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); LBQuiz.go($('#lead'), $('#yours')); }));
 
   /* ---- the logo: full size at the top of the page, smaller once the page moves (same file, never cropped) ---- */
   const bar = $('.bar');
